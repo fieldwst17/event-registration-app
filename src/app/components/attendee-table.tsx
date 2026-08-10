@@ -16,7 +16,6 @@ type AttendeeTableProps = {
   loading?: boolean;
   actionLoading?: boolean;
   onSaveSeat?: (id: string, seatNo: string) => Promise<void>;
-  onAutoAssign?: (id: string) => string;
 };
 
 const SORT_LABELS: Record<SortKey, string> = {
@@ -36,7 +35,6 @@ export function AttendeeTable({
   loading = false,
   actionLoading = false,
   onSaveSeat,
-  onAutoAssign,
 }: AttendeeTableProps) {
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
@@ -173,22 +171,6 @@ export function AttendeeTable({
                       >
                         บันทึก
                       </button>
-                      {onAutoAssign ? (
-                        <button
-                          type="button"
-                          className="btn btn--soft"
-                          disabled={actionLoading}
-                          onClick={() => {
-                            const nextSeat = onAutoAssign(row.id);
-                            setSeatDrafts((prev) => ({
-                              ...prev,
-                              [row.id]: nextSeat,
-                            }));
-                          }}
-                        >
-                          Auto
-                        </button>
-                      ) : null}
                     </div>
                   )}
                 </td>

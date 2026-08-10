@@ -106,33 +106,6 @@ export function AdminBackofficeDashboard({
     }));
   }, [referenceDate, registrations]);
 
-  function getNextSeatNumber(forUserId: string) {
-    const takenSeats = new Set(
-      registrations
-        .filter((item) => item.id !== forUserId && item.seatNo)
-        .map((item) => item.seatNo),
-    );
-
-    const currentUserSeat = registrations.find(
-      (item) => item.id === forUserId,
-    )?.seatNo;
-
-    // If user already has a seat and it's unique, keep it
-    if (currentUserSeat && !takenSeats.has(currentUserSeat)) {
-      return currentUserSeat;
-    }
-
-    // Find first available seat: A-01, A-02, ...
-    for (let i = 1; i <= stats.totalSeats; i++) {
-      const candidate = `A-${String(i).padStart(2, "0")}`;
-      if (!takenSeats.has(candidate)) {
-        return candidate;
-      }
-    }
-
-    return "";
-  }
-
   async function handleFetchLatest() {
     setRefreshing(true);
     await refresh();
@@ -164,54 +137,13 @@ export function AdminBackofficeDashboard({
       <StatsCards stats={stats} />
 
       <section className="insight-grid">
-        <article className="panel">
-          <div className="panel__header">
-            <h2>Quick Filters</h2>
-            <p>เลือกกลุ่มข้อมูลที่ต้องดูทันที</p>
-          </div>
-          <div className="chip-row">
-            {(Object.keys(FILTER_LABELS) as QuickFilter[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={quickFilter === key ? "chip chip--active" : "chip"}
-                onClick={() => setQuickFilter(key)}
-              >
-                {FILTER_LABELS[key]}
-              </button>
-            ))}
-            {hasActiveQuickFilter ? (
-              <button
-                type="button"
-                className="chip"
-                onClick={() => setQuickFilter("all")}
-              >
-                รีเซ็ตตัวกรอง
-              </button>
-            ) : null}
-          </div>
-          <p className="muted">
-            ผลลัพธ์หลังกรอง: {filteredRows.length.toLocaleString("th-TH")}{" "}
-            รายการ
-          </p>
-
-          {hasActiveQuickFilter && filteredRows.length > 0 ? (
-            <ul className="quick-filter-matches">
-              {filteredRows.map((item) => (
-                <li key={item.id}>
-                  <strong>
-                    {item.firstName} {item.lastName}
-                  </strong>
-                  {item.seatNo ? (
-                    <span className="tag-seat">{item.seatNo}</span>
-                  ) : (
-                    <span className="tag-todo">ยังไม่มีที่นั่ง</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </article>
+        {/* ส่วน admin เอาไว้กำหนดจำนวนที่นั่ง */}
+        <AdminPanel
+          key={stats.totalSeats}
+          totalSeats={stats.totalSeats}
+          actionLoading={actionLoading}
+          onUpdateTotalSeats={updateTotalSeats}
+        />
 
         <article className="panel">
           <div className="panel__header">
@@ -268,12 +200,37 @@ export function AdminBackofficeDashboard({
       ) : null}
 
       <section className="stack">
-        <AdminPanel
-          key={stats.totalSeats}
-          totalSeats={stats.totalSeats}
-          actionLoading={actionLoading}
-          onUpdateTotalSeats={updateTotalSeats}
-        />
+        <article className="panel">
+          <div className="panel__header">
+            <h2>Quick Filters</h2>
+            <p>เลือกกลุ่มข้อมูลที่ต้องดูทันที</p>
+          </div>
+          <div className="chip-row">
+            {(Object.keys(FILTER_LABELS) as QuickFilter[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={quickFilter === key ? "chip chip--active" : "chip"}
+                onClick={() => setQuickFilter(key)}
+              >
+                {FILTER_LABELS[key]}
+              </button>
+            ))}
+            {hasActiveQuickFilter ? (
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setQuickFilter("all")}
+              >
+                รีเซ็ตตัวกรอง
+              </button>
+            ) : null}
+          </div>
+          <p className="muted">
+            ผลลัพธ์หลังกรอง: {filteredRows.length.toLocaleString("th-TH")}{" "}
+            รายการ
+          </p>
+        </article>
 
         <AttendeeTable
           title="ข้อมูลผู้ลงทะเบียนทั้งหมด"
@@ -288,7 +245,6 @@ export function AdminBackofficeDashboard({
           editableSeat
           actionLoading={actionLoading}
           onSaveSeat={updateSeat}
-          onAutoAssign={getNextSeatNumber}
         />
       </section>
     </main>
